@@ -1,0 +1,195 @@
+import os
+
+FILENAME = "payroll_data.txt"
+TEMPFILE = "temp.txt"
+
+# ================= PAYSLIP FUNCTION =================
+def print_payslip(emp_id, name, salary):
+    hra = salary * 0.2
+    da = salary * 0.1
+    gross = salary + hra + da
+    tax = gross * 0.1
+    net = gross - tax
+
+    print("\n" + "="*50)
+    print("PAYSLIP")
+    print("="*50)
+    print(f"Employee ID   : {emp_id}")
+    print(f"Employee Name : {name}")
+    print("-"*50)
+    print(f"Basic Salary  : {salary:.2f}")
+    print(f"HRA (20%)     : {hra:.2f}")
+    print(f"DA (10%)      : {da:.2f}")
+    print("-"*50)
+    print(f"Gross Salary  : {gross:.2f}")
+    print(f"Tax Deduction : {tax:.2f}")
+    print("-"*50)
+    print(f"Net Salary    : {net:.2f}")
+    print("="*50)
+    print("Thank You!")
+    print("="*50)
+
+
+# ================= ADD EMPLOYEE =================
+def add_employee():
+    try:
+        with open(FILENAME, "a") as fp:
+            emp_id = int(input("Enter Employee ID: "))
+            emp_name = input("Enter Employee Name: ")
+            salary = float(input("Enter Basic Salary: "))
+
+            fp.write(f"{emp_id}|{emp_name}|{salary:.2f}\n")
+            print("Employee added successfully!")
+    except:
+        print("Error writing to file.")
+
+
+# ================= SEARCH EMPLOYEE =================
+def search_payslip():
+    if not os.path.exists(FILENAME):
+        print("No employee data found.")
+        return
+
+    search_id = int(input("Enter Employee ID to search: "))
+    found = False
+
+    with open(FILENAME, "r") as fp:
+        for line in fp:
+            parts = line.strip().split("|")
+            if len(parts) == 3:
+                emp_id = int(parts[0])
+                name = parts[1]
+                salary = float(parts[2])
+
+                if emp_id == search_id:
+                    print_payslip(emp_id, name, salary)
+                    found = True
+                    break
+
+    if not found:
+        print(f"Employee ID {search_id} not found.")
+
+
+# ================= DISPLAY ALL EMPLOYEES =================
+def display_all():
+    if not os.path.exists(FILENAME):
+        print("No employee data found.")
+        return
+
+    count = 0
+    with open(FILENAME, "r") as fp:
+        for line in fp:
+            parts = line.strip().split("|")
+            if len(parts) == 3:
+                emp_id = int(parts[0])
+                name = parts[1]
+                salary = float(parts[2])
+
+                print_payslip(emp_id, name, salary)
+                count += 1
+
+    if count == 0:
+        print("No employees to display.")
+
+
+# ================= UPDATE EMPLOYEE =================
+def update_employee():
+    if not os.path.exists(FILENAME):
+        print("No employee data found.")
+        return
+
+    update_id = int(input("Enter Employee ID to update: "))
+    found = False
+
+    with open(FILENAME, "r") as fp, open(TEMPFILE, "w") as temp:
+        for line in fp:
+            parts = line.strip().split("|")
+            if len(parts) == 3:
+                emp_id = int(parts[0])
+                name = parts[1]
+                salary = float(parts[2])
+
+                if emp_id == update_id:
+                    found = True
+                    name = input("Enter new Employee Name: ")
+                    salary = float(input("Enter new Basic Salary: "))
+
+                temp.write(f"{emp_id}|{name}|{salary:.2f}\n")
+
+    os.remove(FILENAME)
+    os.rename(TEMPFILE, FILENAME)
+
+    if found:
+        print("Employee details updated successfully.")
+    else:
+        print(f"Employee ID {update_id} not found.")
+
+
+# ================= DELETE EMPLOYEE =================
+def delete_employee():
+    if not os.path.exists(FILENAME):
+        print("No employee data found.")
+        return
+
+    delete_id = int(input("Enter Employee ID to delete: "))
+    found = False
+
+    with open(FILENAME, "r") as fp, open(TEMPFILE, "w") as temp:
+        for line in fp:
+            parts = line.strip().split("|")
+            if len(parts) == 3:
+                emp_id = int(parts[0])
+
+                if emp_id == delete_id:
+                    found = True
+                    continue
+
+                temp.write(line)
+
+    os.remove(FILENAME)
+    os.rename(TEMPFILE, FILENAME)
+
+    if found:
+        print(f"Employee ID {delete_id} deleted successfully.")
+    else:
+        print(f"Employee ID {delete_id} not found.")
+
+
+# ================= MAIN MENU =================
+def main():
+    # Ensure file exists
+    open(FILENAME, "a").close()
+
+    while True:
+        print("\n" + "="*40)
+        print("EMPLOYEE PAYROLL SYSTEM")
+        print("="*40)
+        print("1. Add New Employee")
+        print("2. Search Payslip by Employee ID")
+        print("3. Update Employee Details")
+        print("4. Display All Employees")
+        print("5. Delete Employee")
+        print("6. Exit")
+
+        choice = input("Enter your choice: ")
+
+        if choice == '1':
+            add_employee()
+        elif choice == '2':
+            search_payslip()
+        elif choice == '3':
+            update_employee()
+        elif choice == '4':
+            display_all()
+        elif choice == '5':
+            delete_employee()
+        elif choice == '6':
+            print("Exiting program...")
+            break
+        else:
+            print("Invalid choice! Try again.")
+
+
+# Run program
+if __name__ == "__main__":
+    main()
